@@ -1,0 +1,133 @@
+basePath: /api
+definitions:
+  handlers.CreateMemeRequest:
+    properties:
+      description:
+        description: Text description (required for both types)
+        type: string
+      template_image:
+        description: Base64 encoded template image (required for template type)
+        type: string
+      type:
+        allOf:
+        - $ref: '#/definitions/handlers.MemeType'
+        description: Type discriminator
+        enum:
+        - text
+        - template
+    required:
+    - description
+    - type
+    type: object
+  handlers.CreateMemeResponse:
+    properties:
+      data_url:
+        description: Data URL format for direct use in <img src>
+        type: string
+      image_base64:
+        description: Base64 encoded image data
+        type: string
+      mime_type:
+        description: MIME type (e.g., "image/png")
+        type: string
+    type: object
+  handlers.MemeType:
+    enum:
+    - text
+    - template
+    type: string
+    x-enum-comments:
+      MemeTypeTemplate: Template-based meme generation
+      MemeTypeText: Text-only meme generation
+    x-enum-descriptions:
+    - Text-only meme generation
+    - Template-based meme generation
+    x-enum-varnames:
+    - MemeTypeText
+    - MemeTypeTemplate
+host: localhost:9000
+info:
+  contact:
+    email: support@example.com
+    name: API Support
+    url: http://www.example.com/support
+  description: API for generating memes
+  license:
+    name: Apache 2.0
+    url: http://www.apache.org/licenses/LICENSE-2.0.html
+  termsOfService: http://swagger.io/terms/
+  title: Meme Gen API
+  version: "1.0"
+paths:
+  /hello:
+    get:
+      consumes:
+      - application/json
+      description: Returns a simple hello world message
+      produces:
+      - text/plain
+      responses:
+        "200":
+          description: hello world
+          schema:
+            type: string
+      summary: Get hello message
+      tags:
+      - hello
+  /memes:
+    post:
+      consumes:
+      - application/json
+      description: Create a new meme using either text-only or template-based generation.
+        Use type="text" for text-only or type="template" for template-based. Returns
+        the image as base64 encoded data.
+      parameters:
+      - description: 'Meme creation request (type: ''text'' or ''template'')'
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/handlers.CreateMemeRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Meme created successfully
+          schema:
+            $ref: '#/definitions/handlers.CreateMemeResponse'
+        "400":
+          description: Bad request
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: Internal server error
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      summary: Create a new meme
+      tags:
+      - memes
+  /memes/templates:
+    get:
+      consumes:
+      - application/json
+      description: Returns a list of available meme templates
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: List of meme template URLs
+          schema:
+            items:
+              type: string
+            type: array
+      summary: Get meme templates
+      tags:
+      - memes
+schemes:
+- http
+- https
+swagger: "2.0"
